@@ -14,6 +14,7 @@ const ICONS = {
   team: 'https://shared-assets.lumaris.fr.eu.org/icons/team.svg',
   shield: 'https://shared-assets.lumaris.fr.eu.org/icons/shield.svg',
   user: 'https://shared-assets.lumaris.fr.eu.org/icons/user.svg',
+  notes: 'https://shared-assets.lumaris.fr.eu.org/icons/notes.svg',
 };
 
 const NAVBAR_STYLE = `
@@ -79,6 +80,15 @@ function navbar(site) {
       action: 'app',
     };
   }
+  if (site === 'parents') {
+    return {
+      items: [
+        ['tasks', 'Tâches', `${appHref('/pages/parents')}#tasks`, 'grid'],
+        ['notes', 'Notes', `${appHref('/pages/parents')}#notes`, 'notes'],
+      ],
+      action: 'parents',
+    };
+  }
   if (site === 'main-website') {
     return {
       items: [
@@ -111,10 +121,13 @@ function templateFor(config) {
      ? `<button class="quick" data-action="refresh" aria-label="Actualiser la page"><span class="action-icon" data-icon="${ICONS.refresh}"></span></button>
        <a class="quick" href="${appHref('/pages/settings')}" aria-label="Ouvrir les paramètres"><span class="action-icon" data-icon="${ICONS.settings}"></span></a>
        <button class="quick" data-action="logout" aria-label="Se déconnecter"><span class="action-icon" data-icon="${ICONS.logout}"></span></button>`
+    : config.action === 'parents'
+     ? `<button class="quick" data-action="refresh" aria-label="Actualiser la page"><span class="action-icon" data-icon="${ICONS.refresh}"></span></button>
+       <button class="quick" data-action="logout" aria-label="Se déconnecter"><span class="action-icon" data-icon="${ICONS.logout}"></span></button>`
     : config.action === 'site'
       ? `<a class="cta" href="/sign-in" data-route="sign-in"><span class="action-icon action-icon-sm" data-icon="${ICONS.user}"></span><span>Se connecter</span></a>`
       : '<a class="cta" href="#platform">Explorer <span aria-hidden="true">↗</span></a>';
-  const brandHref = config.action === 'app' ? appHref('/pages/home') : config.action === 'site' ? '/' : '#top';
+  const brandHref = config.action === 'app' ? appHref('/pages/home') : config.action === 'parents' ? appHref('/pages/parents') : config.action === 'site' ? '/' : '#top';
   return `<div class="bar"><div class="inner">
     <a class="brand" href="${brandHref}" aria-label="Lumaris, accueil"><span class="brand-icon-wrap"><img class="brand-icon" src="https://shared-assets.lumaris.fr.eu.org/logo/logo.png" alt="Lumaris"></span></a>
     <div class="center" role="navigation" aria-label="Navigation principale"><div class="center-scroll" tabindex="0"><div class="feature-list">${items}</div></div></div>
