@@ -94,6 +94,7 @@ function navbar(site) {
       items: [
         ['home', 'Accueil', '/', 'home'],
         ['how-it-works', 'Comment ça marche', '/how-it-works', 'route'],
+        ['lumaquiz', 'LumaQuiz', '/lumaquiz', 'sparkles'],
         ['about-us', 'À propos', '/about-us', 'team'],
         ['security', 'Sécurité', '/security', 'shield'],
       ],
