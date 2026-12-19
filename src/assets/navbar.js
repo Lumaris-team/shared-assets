@@ -120,6 +120,7 @@ function templateFor(config) {
     </a>`).join('');
   const action = config.action === 'app'
      ? `<button class="quick" data-action="refresh" aria-label="Actualiser la page"><span class="action-icon" data-icon="${ICONS.refresh}"></span></button>
+       <a class="quick" href="${appHref('/pages/account')}" aria-label="Ouvrir le compte"><span class="action-icon" data-icon="${ICONS.user}"></span></a>
        <a class="quick" href="${appHref('/pages/settings')}" aria-label="Ouvrir les paramètres"><span class="action-icon" data-icon="${ICONS.settings}"></span></a>
        <button class="quick" data-action="logout" aria-label="Se déconnecter"><span class="action-icon" data-icon="${ICONS.logout}"></span></button>`
     : config.action === 'parents'
