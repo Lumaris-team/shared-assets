@@ -7,4 +7,6 @@ This folder must have :
  - square_white.jpg (800x800)
  - square_black.png (800x800)
  - square_black.jpg (800x800)
- - logo.png -> The Lumaris logo without background
+ - logo.png -> The Lumaris logo without background (also the texture of the 3D logo)
+ - 3d.glb -> The 3D Lumaris logo used by the homepage (geometry; the frontend applies logo.png as its texture)
+ - 3d.blend -> Blender source of 3d.glb
