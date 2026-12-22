@@ -1,4 +1,5 @@
 const ICONS = {
+  play: 'https://shared-assets.lumaris.fr.eu.org/icons/play.svg',
   home: 'https://shared-assets.lumaris.fr.eu.org/icons/home.svg',
   grid: 'https://shared-assets.lumaris.fr.eu.org/icons/grid.svg',
   sparkles: 'https://shared-assets.lumaris.fr.eu.org/icons/sparkles.svg',
@@ -63,6 +64,27 @@ const NAVBAR_STYLE = `
     .right .quick { justify-content: start; gap: 8px; padding: 6px 16px 6px 8px; font: inherit; font-size: 15px; }
     .right .quick::after { content: attr(aria-label); }
   }
+  .mobile-link { display:none }
+  @media (min-width:881px) and (max-width:1260px) {
+    :host([site="main-website"]) .feature { gap:3px; padding:7px 6px }
+    :host([site="main-website"]) .feature-list { gap:2px }
+  }
+  @media (min-width:881px) and (max-width:1100px) {
+    :host([site="main-website"]) .feature-label { display:none }
+    :host([site="main-website"]) .feature { padding:8px 12px }
+  }
+  @media (max-width:880px) {
+    :host([site="main-website"]) .feature:nth-child(n+4) { display:none }
+    :host([site="main-website"]) .right { width:max-content; max-width:calc(100vw - 48px); max-height:calc(100dvh - 105px); overflow:auto }
+    :host([site="main-website"]) .right .mobile-link { display:flex }
+    :host([site="main-website"]) .right a[aria-current] { background:#8cecff23; color:#8cecff }
+    :host([site="main-website"]) .right .cta { padding:10px 12px; font-size:15px; gap:13px }
+  }
+  @media (max-height:540px) {
+    :host([site="main-website"]) { top:4px }
+    :host([site="main-website"]) .bar { padding-block:2px }
+    :host([site="main-website"]) .brand { padding:0 }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 `;
 
@@ -89,8 +111,8 @@ function navbar(site) {
   if (site === 'parents') {
     return {
       items: [
-        ['tasks', 'Tâches', `${appHref('/pages/parents')}#tasks`, 'grid'],
-        ['notes', 'Notes', `${appHref('/pages/parents')}#notes`, 'notes'],
+        ['tasks', 'Tâches', '#tasks', 'grid'],
+        ['notes', 'Notes', '#notes', 'notes'],
       ],
       action: 'parents',
     };
@@ -99,6 +121,8 @@ function navbar(site) {
     return {
       items: [
         ['home', 'Accueil', '/', 'home'],
+        ['demo', 'Démo', '/#demo', 'play'],
+        ['guide', 'Fonctionnalités', '/how-it-works#fonctionnalites', 'grid'],
         ['how-it-works', 'Comment ça marche', '/how-it-works', 'route'],
         ['lumaquiz', 'LumaQuiz', '/lumaquiz', 'sparkles'],
         ['about-us', 'À propos', '/about-us', 'team'],
@@ -121,9 +145,13 @@ function navbar(site) {
 
 function templateFor(config) {
   const items = config.items.map(([slug, label, href, icon]) => `
-    <a class="feature" data-route="${slug}" aria-label="${label}" href="${href}">
+    <a class="feature" data-route="${slug}" title="${label}" aria-label="${label}" href="${href}">
       <span class="feature-icon" data-icon="${ICONS[icon]}"></span><span class="feature-label">${label}</span>
     </a>`).join('');
+  const mobileLinks = config.action === 'site' ? config.items.slice(3).map(([slug, label, href, icon]) => `
+    <a class="quick mobile-link" data-mobile-route="${slug}" aria-label="${label}" href="${href}">
+      <span class="action-icon" data-icon="${ICONS[icon]}"></span>
+    </a>`).join('') : '';
   const action = config.action === 'app'
      ? `<button class="quick" data-action="refresh" aria-label="Actualiser la page"><span class="action-icon" data-icon="${ICONS.refresh}"></span></button>
        <a class="quick" href="${appHref('/pages/account')}" aria-label="Ouvrir le compte"><span class="action-icon" data-icon="${ICONS.user}"></span></a>
@@ -133,13 +161,13 @@ function templateFor(config) {
      ? `<button class="quick" data-action="refresh" aria-label="Actualiser la page"><span class="action-icon" data-icon="${ICONS.refresh}"></span></button>
        <button class="quick" data-action="logout" aria-label="Se déconnecter"><span class="action-icon" data-icon="${ICONS.logout}"></span></button>`
     : config.action === 'site'
-      ? `<a class="cta" href="/sign-in" data-route="sign-in"><span class="action-icon action-icon-sm" data-icon="${ICONS.user}"></span><span>Se connecter</span></a>`
+      ? `${mobileLinks}<a class="cta" href="/sign-in" data-route="sign-in"><span class="action-icon action-icon-sm" data-icon="${ICONS.user}"></span><span>Se connecter</span></a>`
       : '<a class="cta" href="#platform">Explorer <span aria-hidden="true">↗</span></a>';
-  const brandHref = config.action === 'app' ? appHref('/pages/home') : config.action === 'parents' ? appHref('/pages/parents') : config.action === 'site' ? '/' : '#top';
+  const brandHref = config.action === 'app' ? appHref('/pages/home') : config.action === 'parents' ? '#tasks' : config.action === 'site' ? '/' : '#top';
   return `<div class="bar"><div class="inner">
     <a class="brand" href="${brandHref}" aria-label="Lumaris, accueil"><span class="brand-icon-wrap"><img class="brand-icon" src="https://shared-assets.lumaris.fr.eu.org/logo/logo.png" alt="Lumaris"></span></a>
     <div class="center" role="navigation" aria-label="Navigation principale"><div class="center-scroll" tabindex="0"><div class="feature-list">${items}</div></div></div>
-    ${['app','parents'].includes(config.action) ? `<button class="quick more" aria-label="Menu du compte" aria-expanded="false" aria-controls="actions"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>` : ''}
+    ${['app','parents','site'].includes(config.action) ? `<button class="quick more" aria-label="${config.action === 'site' ? 'Menu du site' : 'Menu du compte'}" aria-expanded="false" aria-controls="actions"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>` : ''}
     <div class="right" id="actions">${action}</div>
   </div><span class="nav-indicator" data-hovering="false" aria-hidden="true"></span></div>`;
 }
@@ -155,6 +183,12 @@ class SiteNavbar extends HTMLElement {
     const menu = this.shadowRoot.querySelector('.more');
     if (menu) {
       const close = () => menu.setAttribute('aria-expanded', 'false');
+      if (config.action === 'site') {
+        document.addEventListener('pointerdown', event => {
+          if (!event.composedPath().includes(this)) close();
+        });
+        window.addEventListener('pageshow', close);
+      }
       menu.addEventListener('click', () => {
         menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
       });
@@ -198,6 +232,11 @@ class SiteNavbar extends HTMLElement {
     const icons = this.shadowRoot.querySelectorAll('[data-icon]');
     await Promise.all([...icons].map(async (icon) => {
       try {
+        // Public builds can embed this component's SVGs for offline rendering.
+        if (typeof LUMARIS_NAV_ICONS !== 'undefined') {
+          icon.innerHTML = LUMARIS_NAV_ICONS[icon.dataset.icon];
+          return;
+        }
         const response = await fetch(icon.dataset.icon);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         icon.innerHTML = await response.text();
@@ -212,8 +251,11 @@ class SiteNavbar extends HTMLElement {
     const bar = root.querySelector('.bar');
     const indicator = root.querySelector('.nav-indicator');
     const links = [...root.querySelectorAll('[data-route]')];
+    const isPublic = this.getAttribute('site') === 'main-website';
     const move = (link, hovering) => {
       if (!link) return;
+      if (isPublic && !link.getClientRects().length) link = root.querySelector('.more');
+      if (!link?.getClientRects().length) return;
       const barRect = bar.getBoundingClientRect();
       const linkRect = link.getBoundingClientRect();
       indicator.dataset.hovering = String(hovering);
@@ -236,6 +278,14 @@ class SiteNavbar extends HTMLElement {
           key = segments[segments.length - 1] || 'home';
         }
       }
+      if (isPublic) {
+        key = this.getAttribute('current') || segments[0] || 'home';
+        if (key === 'sign-up') key = 'sign-in';
+        root.querySelectorAll('[data-mobile-route]').forEach(item => {
+          if (item.dataset.mobileRoute === key) item.setAttribute('aria-current','page');
+          else item.removeAttribute('aria-current');
+        });
+      }
       // Page not represented in the navbar -> highlight "Tout" (all) when the
       // app navbar offers it, otherwise fall back to the first item.
       const fallback = links.find((link) => link.dataset.route === 'all') || links[0];
@@ -248,6 +298,13 @@ class SiteNavbar extends HTMLElement {
       move(selected, false);
     };
     links.forEach((link) => link.addEventListener('pointerenter', () => move(link, true)));
+    if (isPublic) {
+      new MutationObserver(active).observe(this, {attributes:true, attributeFilter:['current']});
+      links.forEach(link => link.addEventListener('focus', () => move(link, true)));
+      bar.addEventListener('focusout', active);
+      document.fonts.ready.then(active);
+      new ResizeObserver(active).observe(bar);
+    }
     bar.addEventListener('pointerleave', active);
     window.addEventListener('hashchange', active);
     window.addEventListener('resize', active);
