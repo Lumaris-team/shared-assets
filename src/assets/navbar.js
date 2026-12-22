@@ -45,27 +45,33 @@ const NAVBAR_STYLE = `
   .nav-indicator { position: absolute; top: 0; left: 0; z-index: 0; width: 0; height: 0; border-radius: 999px; background: rgba(140, 236, 255, .16); box-shadow: 0 0 26px rgba(140, 236, 255, .14), inset 0 0 0 1px rgba(140, 236, 255, .04); opacity: 0; pointer-events: none; transform: translate3d(0, 0, 0); transition: transform 360ms cubic-bezier(.22, 1, .36, 1), width 360ms cubic-bezier(.22, 1, .36, 1), height 360ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease; }
   .nav-indicator[data-hovering="true"], .nav-indicator[data-hovering="false"] { opacity: 1; }
   @media (max-aspect-ratio: 3/5) { .bar { min-height: 38px; padding: 5px 10px; } .brand-icon-wrap { width: 50px; height: 36px; } .brand-icon { width: 44px; height: 36px; } .feature-icon, .action-icon { width: 28px; height: 28px; } .feature-icon svg, .action-icon svg { width: 17px; height: 17px; } .feature-label, .cta { font-size: .78rem; } .feature { gap: 8px; padding: 7px 10px; } .cta { padding: 5px 6px; } }
-  @media (max-width: 640px) { :host { inset: 8px 10px auto; } .bar { min-height: 48px; padding: 10px; border-radius: 20px; } .feature-label { display: none; } .feature { padding: 8px 10px; } .quick:not(.more) { display: none; } }
+  .more { display: none; }
+  :is(a,button):focus-visible { outline: 2px solid #8cecff; outline-offset: -2px; }
+  @media (max-width: 880px) {
+    :host { inset: 8px 10px auto; }
+    .bar { padding: 6px; border-radius: 20px; overflow: visible; background: rgba(10,14,32,.88); }
+    .feature-label { display: none; }
+    .feature, .quick { padding: 5px; justify-content: center; min-width: 42px; min-height: 42px; box-sizing: border-box; }
+    .feature-list { gap: 4px; }
+    .brand-icon-wrap { width: 42px; height: 34px; }
+    .brand-icon { width: 38px; height: 34px; }
+    .more { display: inline-flex; grid-column: 3; }
+    .more + .right { display: none; position: absolute; top: calc(100% + 15px); right: 0;
+      flex-direction: column; align-items: stretch; gap: 2px; padding: 6px; background: #11172d;
+      border: 1px solid #343953; border-radius: 18px; box-shadow: 0 16px 42px #05081d66; }
+    .more[aria-expanded=true] + .right { display: flex; }
+    .right .quick { justify-content: start; gap: 8px; padding: 6px 16px 6px 8px; font: inherit; font-size: 15px; }
+    .right .quick::after { content: attr(aria-label); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 `;
 
 function accountBase() {
   return window.__ACCOUNT_BASE_PATH__ || '';
 }
 
-function authQuery() {
-  try {
-    const jwt = sessionStorage.getItem('jwt_token');
-    const token = sessionStorage.getItem('one_time_token');
-    const username = sessionStorage.getItem('username');
-    if (!jwt || !token || !username) return '';
-    return `?${new URLSearchParams({ jwt, token, username })}`;
-  } catch {
-    return '';
-  }
-}
-
 function appHref(path) {
-  return `${accountBase()}${path}${authQuery()}`;
+  return `${accountBase()}${path}`;
 }
 
 function navbar(site) {
@@ -115,7 +121,7 @@ function navbar(site) {
 
 function templateFor(config) {
   const items = config.items.map(([slug, label, href, icon]) => `
-    <a class="feature" data-route="${slug}" href="${href}">
+    <a class="feature" data-route="${slug}" aria-label="${label}" href="${href}">
       <span class="feature-icon" data-icon="${ICONS[icon]}"></span><span class="feature-label">${label}</span>
     </a>`).join('');
   const action = config.action === 'app'
@@ -133,7 +139,8 @@ function templateFor(config) {
   return `<div class="bar"><div class="inner">
     <a class="brand" href="${brandHref}" aria-label="Lumaris, accueil"><span class="brand-icon-wrap"><img class="brand-icon" src="https://shared-assets.lumaris.fr.eu.org/logo/logo.png" alt="Lumaris"></span></a>
     <div class="center" role="navigation" aria-label="Navigation principale"><div class="center-scroll" tabindex="0"><div class="feature-list">${items}</div></div></div>
-    <div class="right">${action}</div>
+    ${['app','parents'].includes(config.action) ? `<button class="quick more" aria-label="Menu du compte" aria-expanded="false" aria-controls="actions"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>` : ''}
+    <div class="right" id="actions">${action}</div>
   </div><span class="nav-indicator" data-hovering="false" aria-hidden="true"></span></div>`;
 }
 
@@ -145,6 +152,25 @@ class SiteNavbar extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${NAVBAR_STYLE}</style>${templateFor(config)}`;
     this.loadIcons();
     this.setupIndicator();
+    const menu = this.shadowRoot.querySelector('.more');
+    if (menu) {
+      const close = () => menu.setAttribute('aria-expanded', 'false');
+      menu.addEventListener('click', () => {
+        menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+      });
+      this.shadowRoot.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+          close();
+          menu.focus();
+        }
+      });
+      this.shadowRoot.addEventListener('focusout', event => {
+        if (!this.shadowRoot.contains(event.relatedTarget)) close();
+      });
+      this.shadowRoot.addEventListener('click', event => {
+        if (!menu.contains(event.target)) close();
+      });
+    }
     const dispatch = (name, detail) => {
       window.dispatchEvent(new CustomEvent(name, { detail }));
       document.dispatchEvent(new CustomEvent(name, { detail }));
@@ -198,7 +224,9 @@ class SiteNavbar extends HTMLElement {
     const active = () => {
       const segments = window.location.pathname.split('/').filter(Boolean);
       const pagesIdx = segments.indexOf('pages');
-      let key = window.location.hash.slice(1);
+      const page = pagesIdx >= 0 ? segments[pagesIdx + 1] : '';
+      let key = page === 'parents' ? (window.location.hash.slice(1) || 'tasks')
+        : page === 'wsx' ? 'workspace' : page || window.location.hash.slice(1);
       if (!key) {
         if (pagesIdx >= 0 && segments[pagesIdx + 1]) {
           key = segments[pagesIdx + 1];
@@ -212,7 +240,11 @@ class SiteNavbar extends HTMLElement {
       // app navbar offers it, otherwise fall back to the first item.
       const fallback = links.find((link) => link.dataset.route === 'all') || links[0];
       const selected = links.find((link) => link.dataset.route === key) || fallback;
-      links.forEach((link) => { link.dataset.active = String(link === selected); });
+      links.forEach(link => {
+        link.dataset.active = String(link === selected);
+        if (link === selected) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
       move(selected, false);
     };
     links.forEach((link) => link.addEventListener('pointerenter', () => move(link, true)));
