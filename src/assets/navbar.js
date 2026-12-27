@@ -161,8 +161,8 @@ function templateFor(config) {
     </a>`).join('') : '';
   const action = config.action === 'app'
      ? `<button class="quick" data-action="refresh" aria-label="Actualiser la page"><span class="action-icon" data-icon="${ICONS.refresh}"></span></button>
-       <a class="quick" href="${appHref('/pages/account')}" aria-label="Ouvrir le compte"><span class="action-icon" data-icon="${ICONS.user}"></span></a>
-       <a class="quick" href="${appHref('/pages/settings')}" aria-label="Ouvrir les paramètres"><span class="action-icon" data-icon="${ICONS.settings}"></span></a>
+       <a class="quick" href="${appHref('/pages/account')}" data-route="account" aria-label="Ouvrir le compte"><span class="action-icon" data-icon="${ICONS.user}"></span></a>
+       <a class="quick" href="${appHref('/pages/settings')}" data-route="settings" aria-label="Ouvrir les paramètres"><span class="action-icon" data-icon="${ICONS.settings}"></span></a>
        <button class="quick" data-action="logout" aria-label="Se déconnecter"><span class="action-icon" data-icon="${ICONS.logout}"></span></button>`
     : config.action === 'parents'
      ? `<button class="quick" data-action="refresh" aria-label="Actualiser la page"><span class="action-icon" data-icon="${ICONS.refresh}"></span></button>
@@ -248,7 +248,9 @@ class SiteNavbar extends HTMLElement {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         icon.innerHTML = await response.text();
       } catch (error) {
-        console.error('Unable to load navbar icon', icon.dataset.icon, error);
+        try {
+          console.error(JSON.stringify({ w: "web", lvl: "error", ev: "navbar.icon_failed", icon: icon.dataset.icon, error: String(error?.message || error) }));
+        } catch { /* noop */ }
       }
     }));
   }
@@ -261,7 +263,12 @@ class SiteNavbar extends HTMLElement {
     const isPublic = this.getAttribute('site') === 'main-website';
     const move = (link, hovering) => {
       if (!link) return;
-      if (isPublic && !link.getClientRects().length) link = root.querySelector('.more');
+      // Target hidden (e.g. quick actions collapsed under ".more" on mobile)
+      // -> park the bubble on the menu button when it is visible.
+      if (!link.getClientRects().length) {
+        const menu = root.querySelector('.more');
+        if (menu?.getClientRects().length) link = menu;
+      }
       if (!link?.getClientRects().length) return;
       const barRect = bar.getBoundingClientRect();
       const linkRect = link.getBoundingClientRect();
@@ -320,3 +327,99 @@ class SiteNavbar extends HTMLElement {
 }
 
 if (!customElements.get('site-navbar')) customElements.define('site-navbar', SiteNavbar);
+// ---------------------------------------------------------------------------
+// Cookie consent — Lumaris utilise des cookies (session « rester connecté »,
+// redirect post-login, Turnstile). Bannière auto-contenue : style injecté,
+// choix persisté en localStorage. Catégories « nécessaires » toujours actives.
+// ---------------------------------------------------------------------------
+(function lumarisCookieConsent() {
+  const CONSENT_KEY = "lumaris_cookie_consent_v1";
+  try {
+    if (localStorage.getItem(CONSENT_KEY)) return;
+  } catch { /* stockage indisponible → on affiche quand même */ }
+
+  const css = `
+#lumaris-consent{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;width:min(560px,calc(100vw - 24px));font-family:Manrope,system-ui,-apple-system,sans-serif;color:#eef2ff}
+#lumaris-consent .lc-card{background:rgba(10,12,26,.92);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(140,236,255,.16);border-radius:20px;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.03) inset;animation:lc-in .45s cubic-bezier(.22,1,.36,1)}
+@keyframes lc-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+#lumaris-consent .lc-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#lumaris-consent .lc-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(140,236,255,.12);border:1px solid rgba(140,236,255,.2);color:#8ce8ff;flex:none}
+#lumaris-consent .lc-icon svg{width:18px;height:18px}
+#lumaris-consent h2{margin:0;font-size:.95rem;font-weight:700;letter-spacing:-.01em}
+#lumaris-consent p{margin:0 0 14px;font-size:.82rem;line-height:1.55;color:rgba(238,242,255,.68)}
+#lumaris-consent .lc-actions{display:flex;gap:8px;flex-wrap:wrap}
+#lumaris-consent button{font:inherit;font-size:.82rem;font-weight:600;border-radius:12px;padding:9px 16px;cursor:pointer;border:1px solid transparent;transition:transform .15s ease,background .15s ease,border-color .15s ease}
+#lumaris-consent button:active{transform:scale(.97)}
+#lumaris-consent .lc-accept{background:#8ce8ff;color:#0a0c1a}
+#lumaris-consent .lc-accept:hover{background:#a5f0ff}
+#lumaris-consent .lc-refuse{background:rgba(255,255,255,.06);color:#eef2ff;border-color:rgba(255,255,255,.12)}
+#lumaris-consent .lc-refuse:hover{background:rgba(255,255,255,.1)}
+#lumaris-consent .lc-custom{background:transparent;color:#8ce8ff;border-color:rgba(140,236,255,.3)}
+#lumaris-consent .lc-custom:hover{background:rgba(140,236,255,.08)}
+#lumaris-consent .lc-panel{display:none;margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px}
+#lumaris-consent .lc-panel.open{display:block;animation:lc-in .3s ease}
+#lumaris-consent .lc-cat{display:flex;align-items:flex-start;gap:10px;padding:10px 0}
+#lumaris-consent .lc-cat + .lc-cat{border-top:1px solid rgba(255,255,255,.05)}
+#lumaris-consent .lc-cat input{margin-top:3px;accent-color:#8ce8ff;width:15px;height:15px;flex:none}
+#lumaris-consent .lc-cat input:disabled{opacity:.45;cursor:not-allowed}
+#lumaris-consent .lc-cat b{display:block;font-size:.8rem;font-weight:700;color:#eef2ff}
+#lumaris-consent .lc-cat span{display:block;font-size:.74rem;line-height:1.5;color:rgba(238,242,255,.55);margin-top:2px}
+#lumaris-consent .lc-note{font-size:.72rem;color:rgba(238,242,255,.4);margin-top:10px;line-height:1.5}
+#lumaris-consent .lc-save{margin-top:12px;width:100%;background:#8ce8ff;color:#0a0c1a}
+@media(max-width:520px){#lumaris-consent{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100vw - 16px)}#lumaris-consent .lc-card{padding:14px 16px;border-radius:16px}}`;
+
+  const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01M16 16v.01M12 12v.01M11 17v.01M7 14v.01"/></svg>';
+
+  const root = document.createElement("div");
+  root.id = "lumaris-consent";
+  root.innerHTML = `
+    <div class="lc-card" role="dialog" aria-modal="false" aria-labelledby="lc-title">
+      <div class="lc-head">
+        <span class="lc-icon">${ICON}</span>
+        <h2 id="lc-title">Cookies &amp; données</h2>
+      </div>
+      <p>Lumaris utilise des cookies pour faire fonctionner le service : garder votre session active (« rester connecté »), vous rediriger après la connexion et vous protéger (vérification anti-robot). Aucun cookie publicitaire ou de pistage n'est déposé.</p>
+      <div class="lc-actions">
+        <button type="button" class="lc-accept" data-choice="all">Tout accepter</button>
+        <button type="button" class="lc-refuse" data-choice="necessary">Refuser</button>
+        <button type="button" class="lc-custom" data-toggle>Personnaliser</button>
+      </div>
+      <div class="lc-panel">
+        <div class="lc-cat">
+          <input type="checkbox" checked disabled aria-label="Cookies nécessaires">
+          <div><b>Nécessaires</b><span>Session et sécurité — indispensable pour vous connecter et naviguer. Toujours actifs.</span></div>
+        </div>
+        <div class="lc-cat">
+          <input type="checkbox" id="lc-pref" aria-label="Préférences">
+          <div><b>Préférences</b><span>Mémoriser vos choix d'affichage (thème, langue) directement sur cet appareil.</span></div>
+        </div>
+        <p class="lc-note">Les préférences sont conservées localement sur votre appareil et ne sont jamais envoyées à des tiers.</p>
+        <button type="button" class="lc-save" data-choice="custom">Enregistrer mes choix</button>
+      </div>
+    </div>`;
+
+  const save = (value) => {
+    try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ ...value, at: Date.now() })); } catch {}
+    root.remove();
+  };
+
+  root.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.hasAttribute("data-toggle")) {
+      root.querySelector(".lc-panel").classList.toggle("open");
+      btn.textContent = root.querySelector(".lc-panel").classList.contains("open") ? "Fermer" : "Personnaliser";
+      return;
+    }
+    const choice = btn.dataset.choice;
+    if (choice === "custom") {
+      save({ necessary: true, preferences: !!root.querySelector("#lc-pref")?.checked, custom: true });
+    } else {
+      save({ necessary: true, preferences: choice === "all", custom: false });
+    }
+  });
+
+  const mount = () => document.body.appendChild(root);
+  if (document.body) mount();
+  else document.addEventListener("DOMContentLoaded", mount, { once: true });
+})();
