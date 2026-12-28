@@ -53,6 +53,8 @@ const NAVBAR_STYLE = `
     :host { inset: 8px 10px auto; }
     .bar { padding: 6px; border-radius: 20px; overflow: visible; background: rgba(10,14,32,.88); }
     .feature-label { display: none; }
+    .feature[data-route="luma"] { gap: 5px; padding-right: 7px; padding-left: 7px; }
+    .feature[data-route="luma"] .feature-label { display: inline; font-size: .72rem; }
     .feature, .quick { padding: 5px; justify-content: center; min-width: 42px; min-height: 42px; box-sizing: border-box; }
     .feature-list { gap: 4px; }
     .brand-icon-wrap { width: 42px; height: 34px; }
@@ -112,6 +114,7 @@ function navbar(site) {
         ['home', 'Accueil', appHref('/pages/home'), 'home'],
         ['workspace', 'Workspace', appHref('/pages/workspace'), 'grid'],
         ['all', 'Tout', appHref('/pages/all'), 'all'],
+        ['luma', 'Luma', appHref('/pages/luma'), 'luma'],
       ],
       action: 'app',
     };
@@ -162,7 +165,6 @@ function templateFor(config) {
     </a>`).join('') : '';
   const action = config.action === 'app'
      ? `<button class="quick" data-action="refresh" aria-label="Actualiser la page"><span class="action-icon" data-icon="${ICONS.refresh}"></span></button>
-       <a class="quick" href="${appHref('/pages/luma')}" data-route="luma" aria-label="Luma"><span class="action-icon" data-icon="${ICONS.luma}"></span></a>
        <a class="quick" href="${appHref('/pages/account')}" data-route="account" aria-label="Ouvrir le compte"><span class="action-icon" data-icon="${ICONS.user}"></span></a>
        <a class="quick" href="${appHref('/pages/settings')}" data-route="settings" aria-label="Ouvrir les paramètres"><span class="action-icon" data-icon="${ICONS.settings}"></span></a>
        <button class="quick" data-action="logout" aria-label="Se déconnecter"><span class="action-icon" data-icon="${ICONS.logout}"></span></button>`
