@@ -16,6 +16,7 @@ const ICONS = {
   shield: 'https://shared-assets.lumaris.fr.eu.org/icons/shield.svg',
   user: 'https://shared-assets.lumaris.fr.eu.org/icons/user.svg',
   notes: 'https://shared-assets.lumaris.fr.eu.org/icons/notes.svg',
+  luma: 'https://shared-assets.lumaris.fr.eu.org/icons/luma.svg',
 };
 
 const NAVBAR_STYLE = `
@@ -130,6 +131,7 @@ function navbar(site) {
         ['home', 'Accueil', '/', 'home'],
         ['demo', 'Démo', '/demo', 'play'],
         ['guide', 'Guide', '/how-it-works', 'grid'],
+        ['luma', 'Luma', '/how-it-works#luma', 'luma'],
         ['lumaquiz', 'LumaQuiz', '/lumaquiz', 'sparkles'],
         ['about-us', 'À propos', '/about-us', 'team'],
         ['security', 'Sécurité', '/security', 'shield'],
@@ -160,6 +162,7 @@ function templateFor(config) {
     </a>`).join('') : '';
   const action = config.action === 'app'
      ? `<button class="quick" data-action="refresh" aria-label="Actualiser la page"><span class="action-icon" data-icon="${ICONS.refresh}"></span></button>
+       <a class="quick" href="${appHref('/pages/luma')}" data-route="luma" aria-label="Luma"><span class="action-icon" data-icon="${ICONS.luma}"></span></a>
        <a class="quick" href="${appHref('/pages/account')}" data-route="account" aria-label="Ouvrir le compte"><span class="action-icon" data-icon="${ICONS.user}"></span></a>
        <a class="quick" href="${appHref('/pages/settings')}" data-route="settings" aria-label="Ouvrir les paramètres"><span class="action-icon" data-icon="${ICONS.settings}"></span></a>
        <button class="quick" data-action="logout" aria-label="Se déconnecter"><span class="action-icon" data-icon="${ICONS.logout}"></span></button>`
