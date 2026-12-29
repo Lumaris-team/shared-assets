@@ -177,6 +177,7 @@ function navbar(site) {
         ['guide', 'Guide', '/how-it-works', 'grid'],
         ['luma', 'Luma', '/how-it-works#luma', 'luma'],
         ['lumaquiz', 'LumaQuiz', '/lumaquiz', 'sparkles'],
+        ['pro', 'Lumaris Pro', '/pro', 'sparkles'],
         ['about-us', 'À propos', '/about-us', 'team'],
         ['security', 'Sécurité', '/security', 'shield'],
       ],
