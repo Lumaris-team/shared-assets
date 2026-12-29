@@ -106,16 +106,57 @@ function appHref(path) {
   return `${accountBase()}${path}`;
 }
 
+const APP_NAVBAR_SETTING = 'site.navbar.order';
+const APP_NAV_ITEMS = [
+  ['workspace', 'Workspace', '/pages/workspace', 'grid'],
+  ['all', 'Tout', '/pages/all', 'all'],
+  ['home', 'Accueil', '/pages/home', 'home'],
+  ['luma', 'Luma', '/pages/luma', 'luma'],
+  ['ai', 'Intelligence', '/pages/ai', 'sparkles'],
+  ['files', 'Fichiers', '/pages/files', 'files'],
+  ['tools', 'Outils', '/pages/tools', 'tools'],
+  ['websites', 'Websites', '/pages/websites', 'web'],
+];
+const REQUIRED_APP_NAV_ITEMS = ['workspace', 'all'];
+const DEFAULT_APP_NAV_ORDER = ['workspace', 'all', 'luma'];
+const APP_NAV_ITEMS_BY_ID = new Map(APP_NAV_ITEMS.map((item) => [item[0], item]));
+
+function normalizedAppNavOrder(order) {
+  const requested = Array.isArray(order) ? order : DEFAULT_APP_NAV_ORDER;
+  const ids = [...new Set(requested.filter((id) => typeof id === 'string' && APP_NAV_ITEMS_BY_ID.has(id)))];
+  for (const required of REQUIRED_APP_NAV_ITEMS) {
+    if (!ids.includes(required)) ids.push(required);
+  }
+  return ids;
+}
+
+function appNavItems(order) {
+  return normalizedAppNavOrder(order).map((id) => {
+    const [slug, label, path, icon] = APP_NAV_ITEMS_BY_ID.get(id);
+    return [slug, label, appHref(path), icon];
+  });
+}
+
+function cachedAppNavOrder() {
+  try {
+    const key = `lumaris-navbar:${window.location.origin}${accountBase()}`;
+    const value = JSON.parse(localStorage.getItem(key) || 'null');
+    return Array.isArray(value) ? normalizedAppNavOrder(value) : DEFAULT_APP_NAV_ORDER;
+  } catch { return DEFAULT_APP_NAV_ORDER; }
+}
+
+function cacheAppNavOrder(order) {
+  try {
+    const key = `lumaris-navbar:${window.location.origin}${accountBase()}`;
+    localStorage.setItem(key, JSON.stringify(normalizedAppNavOrder(order)));
+  } catch { /* private browsing */ }
+}
+
 function navbar(site) {
   const isApp = site === 'client-worker';
   if (isApp) {
     return {
-      items: [
-        ['home', 'Accueil', appHref('/pages/home'), 'home'],
-        ['workspace', 'Workspace', appHref('/pages/workspace'), 'grid'],
-        ['all', 'Tout', appHref('/pages/all'), 'all'],
-        ['luma', 'Luma', appHref('/pages/luma'), 'luma'],
-      ],
+      items: appNavItems(cachedAppNavOrder()),
       action: 'app',
     };
   }
@@ -237,10 +278,45 @@ class SiteNavbar extends HTMLElement {
     this.shadowRoot.querySelector('[data-action="logout"]')?.addEventListener('click', () => {
       dispatch('site-navbar:logout', {});
     });
+    if (config.action === 'app') {
+      this._onNavbarOrderUpdate = (event) => this.applyAppNavOrder(event.detail?.order);
+      window.addEventListener('lumaris:navbar-order-updated', this._onNavbarOrderUpdate);
+      this.loadAppNavOrder();
+    }
+  }
+
+  disconnectedCallback() {
+    if (this._onNavbarOrderUpdate) window.removeEventListener('lumaris:navbar-order-updated', this._onNavbarOrderUpdate);
+  }
+
+  applyAppNavOrder(order) {
+    const list = this.shadowRoot?.querySelector('.feature-list');
+    if (!list) return;
+    list.innerHTML = appNavItems(order).map(([slug, label, href, icon]) => `
+      <a class="feature" data-route="${slug}" title="${label}" aria-label="${label}" href="${href}">
+        <span class="feature-icon" data-icon="${ICONS[icon]}"></span><span class="feature-label">${label}</span>
+      </a>`).join('');
+    this.loadIcons();
+    this.refreshNavIndicator?.();
+  }
+
+  async loadAppNavOrder() {
+    try {
+      const { authedFetch } = await import('/lib/auth.js');
+      const response = await authedFetch('/api/settings/workspace', { method: 'GET' });
+      const payload = await response.json().catch(() => ({}));
+      const data = payload?.resp ?? payload;
+      if (!response.ok || data?.error) return;
+      const order = data?.prefs?.[APP_NAVBAR_SETTING]?.value;
+      if (!Array.isArray(order)) return;
+      const normalized = normalizedAppNavOrder(order);
+      cacheAppNavOrder(normalized);
+      this.applyAppNavOrder(normalized);
+    } catch { /* Cached/default order remains available if settings are offline. */ }
   }
 
   async loadIcons() {
-    const icons = this.shadowRoot.querySelectorAll('[data-icon]');
+    const icons = [...this.shadowRoot.querySelectorAll('[data-icon]')].filter((icon) => !icon.hasChildNodes());
     await Promise.all([...icons].map(async (icon) => {
       try {
         // Public builds can embed this component's SVGs for offline rendering.
@@ -263,7 +339,7 @@ class SiteNavbar extends HTMLElement {
     const root = this.shadowRoot;
     const bar = root.querySelector('.bar');
     const indicator = root.querySelector('.nav-indicator');
-    const links = [...root.querySelectorAll('[data-route]')];
+    const links = () => [...root.querySelectorAll('[data-route]')];
     const isPublic = this.getAttribute('site') === 'main-website';
     const move = (link, hovering) => {
       if (!link) return;
@@ -307,19 +383,27 @@ class SiteNavbar extends HTMLElement {
       }
       // Page not represented in the navbar -> highlight "Tout" (all) when the
       // app navbar offers it, otherwise fall back to the first item.
-      const fallback = links.find((link) => link.dataset.route === 'all') || links[0];
-      const selected = links.find((link) => link.dataset.route === key) || fallback;
-      links.forEach(link => {
+      const currentLinks = links();
+      const fallback = currentLinks.find((link) => link.dataset.route === 'all') || currentLinks[0];
+      const selected = currentLinks.find((link) => link.dataset.route === key) || fallback;
+      currentLinks.forEach(link => {
         link.dataset.active = String(link === selected);
         if (link === selected) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
       move(selected, false);
     };
-    links.forEach((link) => link.addEventListener('pointerenter', () => move(link, true)));
+    this.refreshNavIndicator = active;
+    bar.addEventListener('pointerover', (event) => {
+      const link = event.target.closest?.('[data-route]');
+      if (link && bar.contains(link)) move(link, true);
+    });
+    bar.addEventListener('focusin', (event) => {
+      const link = event.target.closest?.('[data-route]');
+      if (link && bar.contains(link)) move(link, true);
+    });
     if (isPublic) {
       new MutationObserver(active).observe(this, {attributes:true, attributeFilter:['current']});
-      links.forEach(link => link.addEventListener('focus', () => move(link, true)));
       bar.addEventListener('focusout', active);
       document.fonts.ready.then(active);
       new ResizeObserver(active).observe(bar);
