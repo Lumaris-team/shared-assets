@@ -16,6 +16,7 @@ const ICONS = {
   shield: 'https://shared-assets.lumaris.fr.eu.org/icons/shield.svg',
   user: 'https://shared-assets.lumaris.fr.eu.org/icons/user.svg',
   notes: 'https://shared-assets.lumaris.fr.eu.org/icons/notes.svg',
+  calendar: 'https://shared-assets.lumaris.fr.eu.org/icons/calendar.svg',
   luma: 'https://shared-assets.lumaris.fr.eu.org/icons/luma.svg',
 };
 
@@ -221,7 +222,7 @@ function templateFor(config) {
   return `<div class="bar"><div class="inner">
     <a class="brand" href="${brandHref}" aria-label="Lumaris, accueil"><span class="brand-icon-wrap"><img class="brand-icon" src="https://shared-assets.lumaris.fr.eu.org/logo/logo.png" alt="Lumaris"></span></a>
     <div class="center" role="navigation" aria-label="Navigation principale"><div class="center-scroll" tabindex="0"><div class="feature-list">${items}</div></div></div>
-    ${['app','parents','site'].includes(config.action) ? `<button class="quick more" aria-label="${config.action === 'site' ? 'Menu du site' : 'Menu du compte'}" aria-expanded="false" aria-controls="actions"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>` : ''}
+    ${['app','parents','site'].includes(config.action) ? `<button class="quick more" aria-label="${config.action === 'site' ? 'Menu du site' : config.action === 'parents' ? 'Menu parents' : 'Menu du compte'}" aria-expanded="false" aria-controls="actions"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>` : ''}
     <div class="right" id="actions">${action}</div>
   </div><span class="nav-indicator" data-hovering="false" aria-hidden="true"></span></div>`;
 }
@@ -363,7 +364,7 @@ class SiteNavbar extends HTMLElement {
       const segments = window.location.pathname.split('/').filter(Boolean);
       const pagesIdx = segments.indexOf('pages');
       const page = pagesIdx >= 0 ? segments[pagesIdx + 1] : '';
-      let key = page === 'parents' ? (window.location.hash.slice(1) || 'tasks')
+      let key = page === 'parents' ? (window.location.hash.slice(1) || 'home')
         : page === 'wsx' ? 'workspace' : page || window.location.hash.slice(1);
       if (!key) {
         if (pagesIdx >= 0 && segments[pagesIdx + 1]) {
