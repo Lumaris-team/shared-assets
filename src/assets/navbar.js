@@ -163,7 +163,8 @@ function navbar(site) {
   if (site === 'parents') {
     return {
       items: [
-        ['tasks', 'Tâches', '#tasks', 'grid'],
+        ['home', 'Accueil', '#home', 'home'],
+        ['timetable', 'Planning', '#timetable', 'calendar'],
         ['notes', 'Notes', '#notes', 'notes'],
       ],
       action: 'parents',
@@ -216,7 +217,7 @@ function templateFor(config) {
     : config.action === 'site'
       ? `${mobileLinks}<a class="cta" href="/sign-in" data-route="sign-in"><span class="action-icon action-icon-sm" data-icon="${ICONS.user}"></span><span>Se connecter</span></a>`
       : '<a class="cta" href="#platform">Explorer <span aria-hidden="true">↗</span></a>';
-  const brandHref = config.action === 'app' ? appHref('/pages/home') : config.action === 'parents' ? '#tasks' : config.action === 'site' ? '/' : '#top';
+  const brandHref = config.action === 'app' ? appHref('/pages/home') : config.action === 'parents' ? '#home' : config.action === 'site' ? '/' : '#top';
   return `<div class="bar"><div class="inner">
     <a class="brand" href="${brandHref}" aria-label="Lumaris, accueil"><span class="brand-icon-wrap"><img class="brand-icon" src="https://shared-assets.lumaris.fr.eu.org/logo/logo.png" alt="Lumaris"></span></a>
     <div class="center" role="navigation" aria-label="Navigation principale"><div class="center-scroll" tabindex="0"><div class="feature-list">${items}</div></div></div>
