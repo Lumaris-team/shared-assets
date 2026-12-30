@@ -170,6 +170,7 @@ function navbar(site) {
         ['home', 'Accueil', '#home', 'home'],
         ['timetable', 'Planning', '#timetable', 'calendar'],
         ['notes', 'Notes', '#notes', 'notes'],
+        ['luma', 'Luma', '#luma', 'luma'],
       ],
       action: 'parents',
     };
