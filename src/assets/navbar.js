@@ -72,6 +72,10 @@ const NAVBAR_STYLE = `
     .right .quick::after { content: attr(aria-label); }
   }
   .mobile-link { display:none }
+  @media (max-width:430px) {
+    :host([site="parents"]) .feature { padding:5px }
+    :host([site="parents"]) .feature .feature-label { display:none }
+  }
   @media (min-width:881px) and (max-width:1260px) {
     :host([site="main-website"]) .feature { gap:3px; padding:7px 6px }
     :host([site="main-website"]) .feature-list { gap:2px }
@@ -171,6 +175,7 @@ function navbar(site) {
         ['timetable', 'Planning', '#timetable', 'calendar'],
         ['notes', 'Notes', '#notes', 'notes'],
         ['luma', 'Luma', '#luma', 'luma'],
+        ['possibilites', 'Ce qu’ils peuvent faire', '#possibilites', 'grid'],
       ],
       action: 'parents',
     };

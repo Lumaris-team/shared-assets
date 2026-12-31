@@ -10,6 +10,8 @@
   // Static site
   "assets": {
     "directory": "./src/assets",
+    // Safari needs partial responses to play a video (see src/range.ts).
+    "run_worker_first": ["/presentation/*"],
     "binding": "ASSETS"
   },
 
