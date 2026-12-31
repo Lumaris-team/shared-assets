@@ -6,7 +6,7 @@ export default {
       return await env.ASSETS.fetch(request);
     } catch (e) {
       logError("assets.fetch.failed", { path: new URL(request.url).pathname, error: errMsg(e) });
-      throw e;
+      return new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
     }
   }
 };
