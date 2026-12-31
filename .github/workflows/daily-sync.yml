@@ -106,7 +106,7 @@ jobs:
         run: |
           echo "Getting branches to sync from develop..."
           
-          BRANCHES=$(git branch -r | grep -v 'origin/main' | grep -v 'origin/dependabot/' | grep -v 'origin/HEAD' | sed 's|origin/||' | tr '\n' ',')
+          BRANCHES=$(git branch -r | grep -v 'origin/main' | grep -v 'origin/dependabot/' | grep -v 'origin/HEAD' | grep -v 'origin/film$' | sed 's|origin/||' | tr '\n' ',')
           
           echo "branches=$BRANCHES" >> $GITHUB_OUTPUT
           echo "Branches to sync: $BRANCHES"

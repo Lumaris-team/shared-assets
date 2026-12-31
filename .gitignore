@@ -2,3 +2,7 @@ node_modules/
 .wrangler/
 .env
 .env.*
+
+# Le film est rangé dans la branche « film », pas ici.
+/src/assets/presentation/*
+!/src/assets/presentation/README.md

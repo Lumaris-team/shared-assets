@@ -1,5 +1,6 @@
 // Fabrique lumaris-presentation.mp4 : captures du site à jour, musique, effets sonores et 30 images par seconde.
-// Options : --essai (20 premières secondes), --sans-captures (garde les images actuelles du site)
+// Options : --essai (20 premières secondes), --sans-captures (garde les images actuelles du site),
+// --si-change (s'arrête après les captures si le film publié est déjà à jour, utilisé par GitHub)
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import ffmpeg from 'ffmpeg-static';
 import { chromium } from 'playwright';
 import './musique.js';
 import './effets.js';
-import { publier } from './publier.mjs';
+import { dejaPublie, empreinte, publier } from './publier.mjs';
 
 const HZ = 48000, IPS = 30, DUREE_ESSAI = 20;
 const essai = process.argv.includes('--essai');
@@ -72,8 +73,13 @@ function refaireCaptures() {
 }
 
 let navigateur;
-try {
+async function fabriquer() {
   if (!process.argv.includes('--sans-captures')) refaireCaptures();
+  const marque = empreinte();
+  if (process.argv.includes('--si-change') && dejaPublie(marque)) {
+    console.log('Rien n’a changé : le film publié est déjà à jour.');
+    return;
+  }
   navigateur = await chromium.launch();
   const page = await navigateur.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   page.on('pageerror', e => console.error('Erreur dans la page :', e.message));
@@ -109,7 +115,11 @@ try {
   encodeur.stdin.end();
   await fini;
   console.log('\nVidéo prête :', sortie);
-  if (!essai) publier(sortie);
+  if (!essai) publier(sortie, marque);
+}
+
+try {
+  await fabriquer();
 } catch (erreur) {
   console.error('\n' + erreur.message);
   process.exitCode = 1;

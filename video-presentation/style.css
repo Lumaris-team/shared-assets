@@ -8,9 +8,13 @@
 body { height: 100vh; overflow: hidden; background: #000; color: #f5f6fc; font-family: Manrope, -apple-system, system-ui, sans-serif }
 em { color: #a3e0f0; font-style: normal }
 
-/* L'image fait toujours 1920 × 1080, puis elle est mise à l'échelle. */
-#film { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: #070913 }
-.ciel, .scene { position: absolute; inset: 0 }
+/* L'image fait toujours 1920 × 1080, puis elle est mise à l'échelle.
+   Son fond est celui des pages du site (main-website/src/frontend/pages/style.css). */
+#film { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: radial-gradient(ellipse 95% 62% at 50% 0, #101b31, transparent), #070913 }
+/* Intégré dans une page, le film n'a pas de fond : c'est celui de la page qui se voit. */
+.integre { color-scheme: dark }
+.integre body, .integre #film { background: transparent }
+.scene { position: absolute; inset: 0 }
 /* Sans sous-titres, le contenu descend un peu pour rester centré. */
 .scene { display: none; inset: 36px 0 -36px }
 .centre { position: absolute; inset: 0 0 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center }

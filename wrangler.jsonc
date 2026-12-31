@@ -7,6 +7,11 @@
   "preview_urls": false,
   "compatibility_flags": ["nodejs_compat"],
 
+  // The film is not in main: get the latest one from the "film" branch first.
+  "build": {
+    "command": "node video-presentation/recuperer.mjs"
+  },
+
   // Static site
   "assets": {
     "directory": "./src/assets",

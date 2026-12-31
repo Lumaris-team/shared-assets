@@ -5,6 +5,9 @@
   const APPLE = '../src/assets/swfit-preview-app/';
   const LOGO = SITE + 'logo/lumaris.png';
   const ecran = nom => SITE + 'preview/' + nom + '-desktop.png';
+  // Nom de la version allégée d'une image, dans la version HTML publiée par publier.mjs.
+  const nomWeb = src => 'images/' + src.split('/').slice(-2).join('-')
+    .replace(/\.png$/, /logo|widgets|watch/.test(src) ? '.png' : '.jpg');
 
   // Vitesse des animations seulement : la musique et les effets gardent leur débit naturel.
   const VITESSE = 1.7;
@@ -158,7 +161,8 @@
   // Début du passage vers la capture i : chacune reste immobile aussi longtemps que les autres.
   const debutPassage = (i, nombre, duree) => i * (duree - PASSAGE * (nombre - 1)) / nombre + (i - 1) * PASSAGE;
   const hasard = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-  const image = (src, classe = '') => `<img class="${classe}" src="${src}" alt="" decoding="sync">`;
+  const image = (src, classe = '') =>
+    `<img class="${classe}" src="${globalThis.FILM_WEB ? nomWeb(src) : src}" alt="" decoding="sync">`;
   const entree = (delai, contenu, classe = '', balise = 'div') =>
     `<${balise} class="${classe}" data-entree="${delai}">${contenu}</${balise}>`;
 
@@ -395,32 +399,9 @@
   };
 
   // ---------- Montage ----------
-  let racine, ciel, elements = [], total = 0;
+  let racine, elements = [], total = 0;
   const durees = SCENES.map(s => s.duree), debuts = [];
   for (const d of durees) { debuts.push(total); total += d; }
-
-  function dessinerCiel(t) {
-    const c = ciel.getContext('2d');
-    c.fillStyle = '#070913';
-    c.fillRect(0, 0, 1920, 1080);
-    for (const [x, y, r, couleur] of [
-      [1400 + Math.sin(t * 0.07) * 260, 380 + Math.cos(t * 0.09) * 130, 950, '35,45,125'],
-      [350 + Math.cos(t * 0.06) * 200, 850, 800, '13,68,98']
-    ]) {
-      const g = c.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${couleur},.6)`);
-      g.addColorStop(1, `rgba(${couleur},0)`);
-      c.fillStyle = g;
-      c.fillRect(0, 0, 1920, 1080);
-    }
-    for (let i = 0; i < 190; i++) {
-      const vitesse = 2 + hasard(i + 60) * 7;
-      const x = (hasard(i) * 1920 + t * vitesse) % 1920;
-      c.fillStyle = `rgba(190,220,255,${(0.2 + hasard(i + 90) * 0.5) * (0.7 + 0.3 * Math.sin(t * 1.4 + i))})`;
-      const taille = 1 + hasard(i + 30) * 1.8;
-      c.fillRect(x, hasard(i + 500) * 1080, taille, taille);
-    }
-  }
 
   function sceneA(t) {
     let i = debuts.length - 1;
@@ -482,7 +463,6 @@
     const t = borne(temps, 0, total - 0.001);
     const n = sceneA(t), s = SCENES[n], local = t - debuts[n], duree = durees[n];
     const anime = local * VITESSE, dureeAnimee = duree * VITESSE;
-    dessinerCiel(t * VITESSE);
     elements.forEach((el, i) => { el.style.display = i === n ? 'block' : 'none'; });
     const el = elements[n];
     const sortie = n === SCENES.length - 1 ? 1.2 : FONDU;
@@ -495,13 +475,14 @@
     ANIMATIONS[s.type]?.(el, anime, dureeAnimee, s);
   }
 
-  window.FILM = {
-    SCENES, debuts, total, sceneA, dessiner, effets,
+  globalThis.FILM = {
+    SCENES, debuts, total, sceneA, dessiner, effets, nomWeb,
+    // Toutes les images du film. Utilisable aussi dans Node, sans page.
+    images: () => [...new Set([...SCENES.map(contenu).join('').matchAll(/src="([^"]+)"/g)].map(m => m[1]))],
     monter(cible) {
       racine = cible;
-      racine.innerHTML = '<canvas class="ciel" width="1920" height="1080"></canvas>' +
+      racine.innerHTML =
         SCENES.map(s => `<section class="scene s-${s.type}${s.inverse ? ' inverse' : ''}">${contenu(s)}</section>`).join('');
-      ciel = racine.querySelector('.ciel');
       elements = [...racine.querySelectorAll('.scene')];
     },
     // Attend la police et les images, puis renvoie la liste de celles qui manquent.

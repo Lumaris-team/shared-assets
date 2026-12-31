@@ -1,0 +1,99 @@
+name: Présentation
+
+# Refait les captures du site puis le film (HTML et MP4), et le range dans la branche « film ».
+# Cette branche n'a qu'un seul commit, remplacé à chaque fois : les anciens films ne s'accumulent pas.
+# Lancé par chaque push sur ce dépôt, et par main-website grâce à son propre workflow « Présentation ».
+on:
+  push:
+    branches: [ main ]
+  repository_dispatch:
+    types: [ main-website ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Un nouveau push remplace la fabrication en cours.
+concurrency:
+  group: presentation
+  cancel-in-progress: true
+
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      # Les deux dépôts côte à côte, comme sur l'ordinateur.
+      - name: Récupérer shared-assets
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: shared-assets
+
+      - name: Récupérer main-website
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/main-website
+          ref: main
+          path: main-website
+          token: ${{ secrets.PRESENTATION_TOKEN || github.token }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Installer les outils
+        run: |
+          npm ci --prefix main-website
+          npm ci --prefix shared-assets/video-presentation
+          cd shared-assets/video-presentation
+          npx playwright install --with-deps chromium
+
+      # Le film actuel sert de comparaison. Il n'existe pas encore la toute première fois.
+      - name: Récupérer le film actuel
+        working-directory: shared-assets
+        run: node video-presentation/recuperer.mjs --facultatif
+
+      - name: Refaire les captures et le film
+        working-directory: shared-assets/video-presentation
+        run: npm run video -- --si-change
+
+      - name: Vérifier les fichiers
+        working-directory: shared-assets
+        run: npm test
+
+      - name: Remplacer le film de la branche « film »
+        id: film
+        working-directory: shared-assets
+        run: |
+          dossier=src/assets/presentation
+          ancien=$(git show refs/remotes/origin/film:date.txt 2>/dev/null || true)
+          if [ -n "$ancien" ] && [ "$ancien" = "$(cat $dossier/date.txt)" ]; then
+            echo "Le film est déjà à jour."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Un index à part et un commit sans parent : main n'est pas touchée, l'ancien film est remplacé.
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index-film"
+          git add -f -- "$dossier" ":(exclude)$dossier/README.md"
+          arbre=$(git write-tree --prefix="$dossier/")
+          commit=$(git commit-tree "$arbre" -m "Film de présentation")
+          git push --force origin "$commit:refs/heads/film"
+          echo "nouveau=true" >> "$GITHUB_OUTPUT"
+
+      # Facultatif : sans ce secret, la mise en ligne se fait comme d'habitude.
+      - name: Mettre en ligne
+        if: steps.film.outputs.nouveau == 'true'
+        working-directory: shared-assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::Film enregistré. Il sera visible à la prochaine mise en ligne de shared-assets."
+            exit 0
+          fi
+          npm ci
+          npx wrangler deploy

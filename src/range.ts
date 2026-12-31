@@ -45,7 +45,9 @@ export async function serveMedia(request: Request, fetchAsset: (request: Request
   headers.set("Access-Control-Allow-Origin", "*");
   headers.set("Accept-Ranges", "bytes");
   // Same file names after each new film: never cache them for a year.
-  headers.set("Cache-Control", asset.ok || asset.status === 304 ? "public, max-age=3600" : "no-store");
+  // The HTML page points to the current version of its files: always check it.
+  const page = headers.get("Content-Type")?.includes("text/html");
+  headers.set("Cache-Control", !asset.ok && asset.status !== 304 ? "no-store" : page ? "no-cache" : "public, max-age=3600");
   const whole = () => new Response(asset.body, { status: asset.status, headers });
 
   const ifRange = request.headers.get("If-Range");

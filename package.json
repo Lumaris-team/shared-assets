@@ -10,6 +10,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "film": "node video-presentation/recuperer.mjs",
+    "pretest": "node video-presentation/recuperer.mjs --facultatif",
     "test": "node --test test/*.test.mjs"
   },
   "devDependencies": {
