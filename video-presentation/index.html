@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumaris · la présentation</title>
+  <link rel="icon" href="../../main-website/src/frontend/assets/logo/lumaris.png">
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+  <main id="film" aria-label="Film de présentation de Lumaris"></main>
+  <div id="depart">
+    <button type="button" id="lancer">Lancer la vidéo</button>
+    <p id="info">Avec musique et effets sonores. Espace met en pause, les flèches changent de scène.</p>
+  </div>
+  <div id="commandes" hidden>
+    <button type="button" id="lecture">Pause</button>
+    <input type="range" id="temps" min="0" value="0" step="0.1" aria-label="Position dans la vidéo">
+    <span id="duree"></span>
+    <select id="scenes" aria-label="Aller à une scène"></select>
+    <button type="button" id="son" aria-pressed="true">Son</button>
+    <button type="button" id="plein">Plein écran</button>
+  </div>
+  <script src="film.js?v=7"></script>
+  <script src="musique.js"></script>
+  <script src="effets.js"></script>
+  <script src="lecteur.js?v=4"></script>
+</body>
+</html>

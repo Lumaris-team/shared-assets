@@ -1,0 +1,114 @@
+@font-face {
+  font-family: Manrope;
+  src: url(../../main-website/src/frontend/assets/orbit/manrope.woff2) format('woff2');
+  font-weight: 200 800;
+}
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+body { height: 100vh; overflow: hidden; background: #000; color: #f5f6fc; font-family: Manrope, -apple-system, system-ui, sans-serif }
+em { color: #a3e0f0; font-style: normal }
+
+/* L'image fait toujours 1920 × 1080, puis elle est mise à l'échelle. */
+#film { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: #070913 }
+.ciel, .scene { position: absolute; inset: 0 }
+/* Sans sous-titres, le contenu descend un peu pour rester centré. */
+.scene { display: none; inset: 36px 0 -36px }
+.centre { position: absolute; inset: 0 0 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center }
+.logo { width: 230px; height: 230px; object-fit: contain; filter: drop-shadow(0 0 60px #6f9dff88) }
+.marque { margin-top: 34px; font-size: 150px; line-height: 1.1; font-weight: 720; letter-spacing: -.06em }
+.titre { font-size: 74px; line-height: 1.08; font-weight: 640; letter-spacing: -.05em }
+.geant { font-size: 112px }
+.phrase { font-size: 29px; line-height: 1.5; color: #bcc4db }
+.grande { margin-top: 16px; font-size: 40px }
+
+.textes { position: absolute; left: 100px; top: 110px; width: 620px; height: 780px; display: flex; flex-direction: column; justify-content: center }
+.inverse .textes { left: 1210px }
+.sur { margin-bottom: 22px; color: #a3e0f0; font-size: 25px; font-weight: 650 }
+.textes .phrase { margin: 26px 0 30px }
+.textes ul { list-style: none; padding: 0 }
+.textes li { display: flex; align-items: center; gap: 18px; padding: 11px 0; font-size: 27px; font-weight: 600 }
+.textes li::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: #a3e0f0; box-shadow: 0 0 18px #a3e0f0; flex: none }
+
+/* Captures : 2320 × 1680, donc 1020 × 739. */
+.fenetre { position: absolute; left: 800px; top: 110px; width: 1022px; border: 1px solid #d5deff38; border-radius: 24px; overflow: hidden; background: #101528; box-shadow: 0 50px 120px #0009, 0 0 110px #5277ff30 }
+.inverse .fenetre { left: 98px }
+.barre { position: relative; height: 42px; display: flex; align-items: center; gap: 9px; padding: 0 20px; background: #171d36 }
+.barre i { width: 12px; height: 12px; border-radius: 50%; background: #475174 }
+.barre span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 600; color: #cbd3e9 }
+.vue { position: relative; width: 1020px; height: 739px; overflow: hidden }
+.vue img { position: absolute; inset: 0; width: 100%; height: 100% }
+
+.note { position: absolute; left: 0; top: 0; padding: 22px 32px; border: 1px solid #d5deff38; border-radius: 20px; background: #171d36; box-shadow: 0 24px 60px #0008; font-size: 32px; font-weight: 600; white-space: nowrap }
+.aimant { position: absolute }
+
+.panneau { position: absolute; left: 800px; top: 130px; width: 1020px; height: 740px; padding: 50px 56px; border: 1px solid #d5deff38; border-radius: 32px; background: #11172cee; box-shadow: 0 50px 120px #0009 }
+.panneau small { display: block; text-align: center; font-size: 25px; color: #b4bbcf }
+.code { display: flex; justify-content: center; gap: 16px; margin: 24px 0 46px }
+.code b { width: 112px; height: 136px; display: grid; place-items: center; border-radius: 22px; background: #202949; color: #a3e0f0; font-size: 78px }
+.joueur { display: grid; grid-template-columns: 130px 1fr 100px; align-items: center; gap: 24px; height: 78px; font-size: 28px; font-weight: 650 }
+.joueur div { height: 26px; border-radius: 20px; background: #ffffff12; overflow: hidden }
+.joueur i { display: block; height: 100%; width: 0; border-radius: 20px }
+.joueur b { text-align: right; font-variant-numeric: tabular-nums }
+.mention { position: absolute; right: 30px; bottom: 20px; font-size: 18px; color: #8e98b5 }
+
+.bulle { width: fit-content; max-width: 720px; padding: 24px 30px; border-radius: 28px; font-size: 28px; line-height: 1.45 }
+.bulle.moi { margin-left: auto; border-bottom-right-radius: 8px; background: #a3e0f0; color: #071123; font-weight: 600 }
+.bulle.elle { margin-top: 26px; border-bottom-left-radius: 8px; background: #232c4e }
+.s-ia .bulle.elle { width: 760px; max-width: none; min-height: 210px }
+.fournisseurs { position: absolute; left: 56px; right: 56px; bottom: 78px; display: flex; flex-wrap: wrap; gap: 14px }
+.fournisseurs span { padding: 13px 24px; border: 1px solid #a3e0f066; border-radius: 40px; font-size: 24px; font-weight: 600 }
+
+.galaxie { position: absolute; left: 800px; top: 10px }
+.s-luma .textes { height: 390px; top: 60px; width: 760px }
+.s-luma .titre { font-size: 66px }
+.dialogue { position: absolute; left: 100px; top: 430px; width: 790px }
+.dialogue .bulle { padding: 17px 26px; font-size: 25px; max-width: 640px; margin-top: 14px; box-shadow: 0 18px 50px #0007 }
+.choix { display: flex; gap: 12px; margin-top: 12px }
+.choix > * { padding: 5px 26px; border-radius: 30px; border: 1px solid #a3e0f0; font-size: 22px }
+.choix b { background: #a3e0f0; color: #071123 }
+
+.entete { position: absolute; top: 90px; left: 0; right: 0; text-align: center }
+.cartes { position: absolute; left: 200px; right: 200px; top: 250px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px }
+.carte { height: 290px; padding: 38px 44px; border: 1px solid #d5deff30; border-radius: 30px; background: linear-gradient(135deg, #1b2546e6, #11172ce6) }
+.carte small { color: #a3e0f0; font-size: 22px; font-weight: 700 }
+.carte h3 { margin: 14px 0 10px; font-size: 40px; letter-spacing: -.035em }
+.carte p { font-size: 27px; line-height: 1.45; color: #bcc4db }
+
+.telephone { position: absolute; top: 170px; width: 310px; padding: 9px; border-radius: 52px; background: #262e4b; box-shadow: 0 45px 100px #000b }
+.telephone img { display: block; width: 100%; border-radius: 44px }
+.t0 { left: 810px }
+.t1 { left: 1135px; top: 105px; width: 350px; z-index: 1 }
+.t2 { left: 1500px }
+
+.appareils { position: absolute; left: 150px; right: 150px; top: 215px; height: 680px; display: flex; align-items: center; justify-content: center; gap: 80px; text-align: center }
+.appareils img { display: block; border-radius: 28px; box-shadow: 0 40px 100px #000a }
+.appareils p { margin-top: 20px; font-size: 26px; font-weight: 650 }
+.ipad img { height: 610px }
+.widgets img { width: 640px }
+.montre img { width: 250px; border: 10px solid #262e4b; border-radius: 64px }
+
+.s-journee .entete { top: 48px }
+.s-journee .titre { font-size: 60px }
+.s-journee .fenetre { top: 142px }
+.heures { position: absolute; left: 100px; top: 215px; width: 620px }
+.heure { display: flex; align-items: center; gap: 28px; height: 122px; padding: 0 28px; border-left: 4px solid #ffffff20; font-size: 30px; color: #8590af }
+.heure b { font-size: 34px; font-variant-numeric: tabular-nums }
+.heure.actif { border-color: #a3e0f0; color: #fff; background: linear-gradient(90deg, #a3e0f026, transparent) }
+
+.s-fin .logo { width: 170px; height: 170px; margin-bottom: 30px }
+.adresse { margin: 44px 0 26px; padding: 20px 46px; border-radius: 24px; background: #a3e0f0; color: #071123; font-size: 42px; font-weight: 750 }
+
+/* Lecteur */
+#depart { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; padding: 24px; text-align: center; background: #070913b8 }
+#depart button { padding: 18px 36px; border: 0; border-radius: 16px; background: #a3e0f0; color: #071123; font: 700 20px Manrope, system-ui; cursor: pointer }
+#depart p { max-width: 520px; color: #d3daec; line-height: 1.5 }
+#commandes { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 34px 22px 16px; background: linear-gradient(transparent, #000d); transition: opacity .25s }
+#commandes.cache { opacity: 0 }
+#commandes:focus-within { opacity: 1 }
+#commandes button, #commandes select { min-height: 40px; padding: 0 14px; border: 1px solid #ffffff38; border-radius: 10px; background: #171d36; color: #fff; font: 600 14px Manrope, system-ui; cursor: pointer }
+#commandes [aria-pressed=false] { opacity: .55 }
+#temps { flex: 1; min-width: 60px; accent-color: #a3e0f0 }
+#duree { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap }
+:focus-visible { outline: 3px solid #a3e0f0; outline-offset: 3px }
+.rendu #depart, .rendu #commandes { display: none }
+@media (max-width: 720px) { #commandes { flex-wrap: wrap } #temps { order: -1; flex-basis: 100% } }

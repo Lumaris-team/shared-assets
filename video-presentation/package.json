@@ -1,0 +1,16 @@
+{
+  "name": "lumaris-video-presentation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Film de présentation de Lumaris",
+  "scripts": {
+    "captures": "npm --prefix ../../main-website run capture:demo",
+    "essai": "node creer-video.mjs --essai",
+    "video": "node creer-video.mjs",
+    "publier": "node publier.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "playwright": "1.66.0"
+  }
+}

@@ -12,6 +12,18 @@ Centralized static assets for Lumaris applications. The Worker serves files from
 Consumers must use the absolute Worker URL above instead of copying these files
 into their own frontend bundles.
 
+## Presentation film
+
+The film's source lives in `video-presentation`, outside `src/assets`, so it is
+never served publicly. It needs `main-website` next to this repository.
+
+```sh
+cd video-presentation
+npm install
+npm run video    # redraw the film, then create the web versions
+npm run publier  # only recreate the web versions
+```
+
 ## Development
 
 ```sh
