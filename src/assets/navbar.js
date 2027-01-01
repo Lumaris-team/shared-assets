@@ -72,6 +72,10 @@ const NAVBAR_STYLE = `
     .right .quick::after { content: attr(aria-label); }
   }
   .mobile-link { display:none }
+  /* Tabs that do not fit are moved to the menu by fitNav(). */
+  .feature[hidden] { display:none }
+  .bar.tight .feature-label { display:none }
+  .bar.tight .feature { padding:8px }
   @media (max-width:430px) {
     :host([site="parents"]) .feature { padding:5px }
     :host([site="parents"]) .feature .feature-label { display:none }
@@ -88,6 +92,7 @@ const NAVBAR_STYLE = `
     :host([site="main-website"]) .feature:nth-child(n+4):not([data-route="luma"]) { display:none }
     .more + .right { width:max-content; max-width:calc(100vw - 36px); max-height:calc(100dvh - 96px); overflow:auto; overscroll-behavior:contain }
     .right > * { flex-shrink:0; overflow-wrap:anywhere; white-space:normal }
+    .right .extra-link.last-extra { margin-bottom:4px; box-shadow:0 1px 0 rgba(255,255,255,.1); border-radius:14px 14px 0 0 }
     :host([site="main-website"]) .right .mobile-link { display:flex }
     :host([site="main-website"]) .right a[aria-current] { background:#a3e0f023; color:#a3e0f0 }
     :host([site="main-website"]) .right .cta { padding:10px 12px; font-size:15px; gap:13px }
@@ -312,6 +317,54 @@ class SiteNavbar extends HTMLElement {
     this.refreshNavIndicator?.();
   }
 
+  // Signed-in navbars can hold up to eight tabs. Instead of a strip that
+  // scrolls out of sight, a phone shows the tabs that fit (the current one
+  // always does) and the menu button lists the others.
+  fitNav() {
+    if (!['client-worker', 'parents'].includes(this.getAttribute('site'))) return;
+    const root = this.shadowRoot;
+    const bar = root.querySelector('.bar');
+    const center = root.querySelector('.center');
+    const list = root.querySelector('.feature-list');
+    const actions = root.querySelector('#actions');
+    const tabs = [...list.querySelectorAll('.feature')];
+    bar.classList.remove('tight');
+    actions.querySelectorAll('.extra-link').forEach(link => link.remove());
+    tabs.forEach(tab => { tab.hidden = false; });
+    const available = center.clientWidth;
+    if (!available) return;
+    if (!window.matchMedia('(max-width: 880px)').matches) {
+      if (list.offsetWidth > available + 1) bar.classList.add('tight');
+      return;
+    }
+    const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+    const widths = tabs.map(tab => tab.offsetWidth);
+    if (widths.reduce((sum, width) => sum + width + gap, -gap) <= available) return;
+    const current = tabs.findIndex(tab => tab.getAttribute('aria-current') === 'page');
+    let used = current >= 0 ? widths[current] + gap : 0;
+    const extras = [];
+    tabs.forEach((tab, index) => {
+      if (index === current) return;
+      if (!extras.length && used + widths[index] <= available) { used += widths[index] + gap; return; }
+      extras.push(tab);
+    });
+    const fragment = document.createDocumentFragment();
+    extras.forEach((tab, index) => {
+      tab.hidden = true;
+      const link = document.createElement('a');
+      link.className = `quick extra-link${index === extras.length - 1 ? ' last-extra' : ''}`;
+      link.href = tab.getAttribute('href');
+      link.setAttribute('aria-label', tab.getAttribute('aria-label'));
+      const icon = document.createElement('span');
+      icon.className = 'action-icon';
+      icon.dataset.icon = tab.querySelector('.feature-icon').dataset.icon;
+      link.append(icon);
+      fragment.append(link);
+    });
+    actions.prepend(fragment);
+    this.loadIcons();
+  }
+
   async loadAppNavOrder() {
     try {
       const { authedFetch } = await import('/lib/auth.js');
@@ -405,7 +458,10 @@ class SiteNavbar extends HTMLElement {
       });
       move(selected, false);
     };
-    this.refreshNavIndicator = active;
+    // The current tab must be known before choosing the visible ones, and the
+    // bubble placed once they are.
+    const layout = () => { active(); this.fitNav(); active(); };
+    this.refreshNavIndicator = layout;
     bar.addEventListener('pointerover', (event) => {
       const link = event.target.closest?.('[data-route]');
       if (link && bar.contains(link)) move(link, true);
@@ -421,9 +477,10 @@ class SiteNavbar extends HTMLElement {
       new ResizeObserver(active).observe(bar);
     }
     bar.addEventListener('pointerleave', active);
-    window.addEventListener('hashchange', active);
-    window.addEventListener('resize', active);
-    requestAnimationFrame(active);
+    window.addEventListener('hashchange', layout);
+    window.addEventListener('resize', layout);
+    requestAnimationFrame(layout);
+    if (!isPublic) document.fonts?.ready.then(layout);
   }
 }
 
