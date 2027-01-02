@@ -108,6 +108,19 @@ const NAVBAR_STYLE = `
     :host([site="main-website"]) .bar { padding-block:2px }
     :host([site="main-website"]) .brand { padding:0 }
   }
+  /* Laptops: give the height back to the page. */
+  @media (min-width:881px) and (max-height:920px) {
+    :host { top:6px }
+    .bar { min-height:34px; padding:2px 10px; border-radius:18px }
+    .brand { padding:0 }
+    .brand-icon-wrap { width:48px; height:34px }
+    .brand-icon { width:42px; height:32px }
+    .feature-icon, .action-icon { width:24px; height:24px }
+    .feature-icon svg, .action-icon svg { width:17px; height:17px }
+    .feature, :host([site="main-website"]) .feature { padding-block:4px }
+    .quick { padding:4px 8px }
+    .cta { padding:6px 14px }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 `;
 

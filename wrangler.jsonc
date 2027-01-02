@@ -1,37 +1,16 @@
 {
-  // Principal informations
+  // Fichiers seulement. En-têtes : src/assets/_headers.
   "name": "shared-assets",
-  "main": "src/index.ts",
   "compatibility_date": "2026-07-19",
   "workers_dev": true,
   "preview_urls": false,
-  "compatibility_flags": ["nodejs_compat"],
 
   // The film is not in main: get the latest one from the "film" branch first.
   "build": {
     "command": "node video-presentation/recuperer.mjs"
   },
 
-  // Static site
   "assets": {
-    "directory": "./src/assets",
-    // Safari needs partial responses to play a video (see src/range.ts).
-    "run_worker_first": ["/presentation/*"],
-    "binding": "ASSETS"
-  },
-
-  // Observability
-  "observability": {
-    "enabled": true,
-    "head_sampling_rate": 1,
-    "logs": {
-      "enabled": true,
-      "head_sampling_rate": 1,
-      "invocation_logs": false
-    },
-    "traces": {
-      "enabled": false,
-      "head_sampling_rate": 1
-    }
+    "directory": "./src/assets"
   }
 }
