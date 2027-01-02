@@ -1,3 +1,20 @@
 /*
   Access-Control-Allow-Origin: *
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Mutable entry points must revalidate so film and navbar updates propagate.
+/navbar.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/presentation/film/
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+
+/presentation/film/index.html
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+
+/presentation/affiche.jpg
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
